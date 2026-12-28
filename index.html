@@ -8,14 +8,17 @@
 <meta property="og:title" content="AI Blocker: Block AI Chatbots">
 <meta property="og:description" content="Block AI apps, chatbots and AI websites on Android, with a parent PIN. Study and think yourself.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#140f22">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d0bcff'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23381e72' stroke-width='6'/%3E%3Cpath d='M20 44 44 20' stroke='%23381e72' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0a10">
+<link rel="icon" type="image/png" href="ai-blocker-icon.png">
+<link rel="apple-touch-icon" href="ai-blocker-icon.png">
+<meta property="og:image" content="https://aiblocker-app.github.io/ai-blocker-icon.png">
 <style>
   :root {
-    --bg: #140f22;
-    --bg2: #1d1630;
-    --card: #241c3a;
-    --line: #3a2f57;
+    --bg: #0b0a10;
+    --bg2: rgba(24, 19, 40, 0.55);
+    --card: rgba(36, 28, 60, 0.62);
+    --line: rgba(160, 140, 210, 0.22);
+    --brand: #34255f;
     --text: #ece6f5;
     --muted: #b9afcc;
     --accent: #d0bcff;
@@ -27,24 +30,30 @@
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
+    /* The app's own background. Shown as it is when animation is off (or JavaScript is);
+       otherwise the animated network below is drawn over the same dark colour. */
+    background: var(--bg) url("ai-blocker-background.jpg") center top / cover fixed;
     color: var(--text);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent); }
+  #net { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+  .card, .mode, .who div, details, .phone { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
 
   /* top bar */
   header.top {
     position: sticky; top: 0; z-index: 10;
-    background: rgba(20, 15, 34, 0.85);
+    background: rgba(11, 10, 16, 0.78);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .foot-brand { display: flex; align-items: center; gap: 10px; }
+  .foot-brand img { width: 26px; height: 26px; border-radius: 7px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
-  .logo { width: 34px; height: 34px; flex: none; }
+  .logo { width: 38px; height: 38px; flex: none; border-radius: 10px; display: block; }
   nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
   nav a:hover { color: var(--text); }
   @media (max-width: 680px) { nav a.opt { display: none; } }
@@ -52,12 +61,16 @@
   /* hero */
   .hero {
     padding: 84px 0 70px;
-    background:
-      radial-gradient(800px 380px at 85% -10%, rgba(208, 188, 255, 0.18), transparent 70%),
-      radial-gradient(600px 320px at 0% 110%, rgba(239, 184, 200, 0.12), transparent 70%);
+    background: transparent;
   }
   .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
   @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .phone { margin: 0 auto; } }
+  .appbadge { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+  .appbadge img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 30px rgba(52, 37, 95, .6); }
+  .appbadge b { display: block; font-size: 18px; }
+  .appbadge span { color: var(--muted); font-size: 14px; }
+  .bigicon { width: 112px; height: 112px; border-radius: 28px; margin: 0 auto 22px; display: block;
+             box-shadow: 0 16px 50px rgba(52, 37, 95, .7); }
   .eyebrow { display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--pink); font-weight: 600; margin-bottom: 14px; }
   h1 { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -0.02em; }
   h1 span { color: var(--accent); }
@@ -78,10 +91,10 @@
   /* phone mock */
   .phone {
     width: 280px; border-radius: 36px; padding: 14px;
-    background: #0d0a17; border: 1px solid var(--line);
+    background: rgba(8, 7, 12, 0.85); border: 1px solid var(--line);
     box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
   }
-  .screen { border-radius: 26px; background: linear-gradient(170deg, #2a2045, #17112a); padding: 22px 18px; min-height: 470px; }
+  .screen { border-radius: 26px; background: linear-gradient(170deg, rgba(52, 37, 95, .9), rgba(18, 14, 30, .95)); padding: 22px 18px; min-height: 470px; }
   .status { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 26px; }
   .shield {
     width: 150px; height: 150px; margin: 4px auto 18px; border-radius: 50%;
@@ -89,7 +102,7 @@
     background: radial-gradient(circle, rgba(208, 188, 255, .35), rgba(208, 188, 255, .06) 70%);
     border: 2px solid rgba(208, 188, 255, .55);
   }
-  .shield svg { width: 64px; height: 64px; }
+  .shield img { width: 96px; height: 96px; border-radius: 24px; }
   .screen h3 { text-align: center; margin: 0 0 4px; font-size: 20px; }
   .screen p.s { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 20px; }
   .mini { background: rgba(255, 255, 255, .06); border-radius: 14px; padding: 12px 14px; font-size: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; }
@@ -136,15 +149,12 @@
 </style>
 </head>
 <body>
+<canvas id="net" aria-hidden="true"></canvas>
 
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#">
-      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="16" fill="#d0bcff"/>
-        <circle cx="32" cy="32" r="17" fill="none" stroke="#381e72" stroke-width="6"/>
-        <path d="M20 44 44 20" stroke="#381e72" stroke-width="6" stroke-linecap="round"/>
-      </svg>
+      <img class="logo" src="ai-blocker-icon.png" alt="AI Blocker app icon" width="38" height="38">
       AI Blocker
     </a>
     <nav>
@@ -160,6 +170,10 @@
   <section class="hero">
     <div class="wrap">
       <div>
+        <div class="appbadge">
+          <img src="ai-blocker-icon.png" alt="AI Blocker app icon" width="76" height="76">
+          <div><b>AI Blocker: Block AI Chatbots</b><span>by Sarbhanu Saha · Free on Google Play</span></div>
+        </div>
         <span class="eyebrow">Android app · 83 languages</span>
         <h1>Take back your <span>own thinking</span>.</h1>
         <p class="lead">AI Blocker blocks AI apps, AI chatbots and AI websites on your Android phone, so you can read, write, study and solve problems with your own mind again. Set a timer or a schedule, and AI stays out of reach until the session ends.</p>
@@ -177,7 +191,7 @@
         <div class="screen">
           <div class="status"><span>09:41</span><span>AI Blocker</span></div>
           <div class="shield">
-            <svg viewBox="0 0 24 24"><path fill="#d0bcff" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg>
+            <img src="ai-blocker-icon.png" alt="" width="96" height="96">
           </div>
           <h3>AI is blocked</h3>
           <p class="s">Session ends in 1 h 25 min</p>
@@ -291,6 +305,7 @@
 
   <section class="final">
     <div class="wrap">
+      <img class="bigicon" src="ai-blocker-icon.png" alt="AI Blocker app icon" width="112" height="112">
       <h2>Ready for some AI-free time?</h2>
       <p class="sub" style="margin-left:auto;margin-right:auto">Download AI Blocker and start your first session in a minute.</p>
       <div class="cta">
@@ -305,7 +320,7 @@
 
 <footer>
   <div class="wrap">
-    <div>© 2026 Sarbhanu Saha · AI Blocker</div>
+    <div class="foot-brand"><img src="ai-blocker-icon.png" alt="" width="26" height="26"><span>© 2026 Sarbhanu Saha · AI Blocker</span></div>
     <div>
       <a href="https://sites.google.com/view/ai-blocker-pivacy-policy/home">Privacy policy</a> ·
       <a href="mailto:sarbhanusaha@gmail.com">Contact</a> ·
@@ -315,5 +330,59 @@
   </div>
 </footer>
 
+<script>
+/* The app's network background, moving slowly: dots drift and join with faint lines when close.
+   Respects "reduce motion" (then the still picture shows instead) and pauses in hidden tabs. */
+(function () {
+  var c = document.getElementById("net");
+  if (!c || !c.getContext) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    c.style.display = "none"; return;
+  }
+  var ctx = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = 0, h = 0, pts = [], LINK = 150;
+  function size() {
+    w = window.innerWidth; h = window.innerHeight;
+    c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(160, Math.max(50, w * h / 9000)));
+    pts = [];
+    for (var i = 0; i < n; i++) {
+      var big = Math.random() < 0.12;
+      pts.push({ x: Math.random() * w, y: Math.random() * h,
+                 vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+                 r: big ? 3 + Math.random() * 2.5 : 1 + Math.random() * 2,
+                 a: big ? 0.85 : 0.35 + Math.random() * 0.35 });
+    }
+  }
+  function frame() {
+    ctx.fillStyle = "#0b0a10"; ctx.fillRect(0, 0, w, h);
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -20) p.x = w + 20; else if (p.x > w + 20) p.x = -20;
+      if (p.y < -20) p.y = h + 20; else if (p.y > h + 20) p.y = -20;
+    }
+    ctx.lineWidth = 0.7;
+    for (var i = 0; i < pts.length; i++) {
+      for (var j = i + 1; j < pts.length; j++) {
+        var dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d2 = dx * dx + dy * dy;
+        if (d2 < LINK * LINK) {
+          ctx.strokeStyle = "rgba(190,175,225," + (0.28 * (1 - Math.sqrt(d2) / LINK)).toFixed(3) + ")";
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+    }
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      ctx.fillStyle = "rgba(200,188,232," + p.a + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+    }
+    if (!document.hidden) requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) requestAnimationFrame(frame); });
+  window.addEventListener("resize", size);
+  size(); requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
